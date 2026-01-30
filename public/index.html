@@ -374,6 +374,23 @@ let editingId = null;
 let selectedItems = new Set();
 let currentData = [];
 
+// Format Date Function - Converts ISO date string to DD/MM/YYYY format
+function formatDate(dateString) {
+    if (!dateString) return 'N/A';
+    
+    const date = new Date(dateString);
+    
+    // Check if date is valid
+    if (isNaN(date.getTime())) return 'N/A';
+    
+    // Format as DD/MM/YYYY
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    
+    return `${day}/${month}/${year}`;
+}
+
 async function loadStats() {
     try {
         const res = await fetch(`${API_URL}/stats`);
@@ -443,19 +460,19 @@ function renderTable(data){
                 </td>`;
         }
         if (currentTab === "maintenance") {
-    tr.innerHTML = `
-        <td><input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelect(${item.id})"></td>
-        <td>${item.computer_hostname || 'N/A'}</td>
-        <td>${formatDate(item.date)}</td>
-        <td>${item.type}</td>
-        <td>${item.description}</td>
-        <td>${item.technician}</td>
-        <td><span class="status-badge status-${item.status.toLowerCase()}">${item.status}</span></td>
-        <td>
-            <button class="btn btn-warning" onclick="editItem(${item.id})">Edit</button>
-            <button class="btn btn-danger" onclick="deleteItem(${item.id})">Delete</button>
-        </td>`;
-}
+            tr.innerHTML = `
+                <td><input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelect(${item.id})"></td>
+                <td>${item.computer_hostname || 'N/A'}</td>
+                <td>${formatDate(item.date)}</td>
+                <td>${item.type}</td>
+                <td>${item.description}</td>
+                <td>${item.technician}</td>
+                <td><span class="status-badge status-${item.status.toLowerCase()}">${item.status}</span></td>
+                <td>
+                    <button class="btn btn-warning" onclick="editItem(${item.id})">Edit</button>
+                    <button class="btn btn-danger" onclick="deleteItem(${item.id})">Delete</button>
+                </td>`;
+        }
         body.appendChild(tr);
     });
 }
@@ -536,7 +553,7 @@ function exportData(format) {
         } else {
             csv = 'Computer,Date,Type,Description,Technician,Status\n';
             currentData.forEach(item => {
-                csv += `${item.computer_hostname||'N/A'},${item.date},${item.type},"${item.description}",${item.technician},${item.status}\n`;
+                csv += `${item.computer_hostname||'N/A'},${formatDate(item.date)},${item.type},"${item.description}",${item.technician},${item.status}\n`;
             });
         }
         downloadFile(csv, `${currentTab}_${new Date().toISOString().split('T')[0]}.csv`, 'text/csv');
@@ -648,12 +665,21 @@ async function generateFormFields(item={}){
             `<option value="${c.id}" ${item.computer_id===c.id?'selected':''}>${c.hostname}</option>`
         ).join('');
         
+        // Format the date for the date input field (YYYY-MM-DD)
+        let dateValue = '';
+        if (item.date) {
+            const date = new Date(item.date);
+            if (!isNaN(date.getTime())) {
+                dateValue = date.toISOString().split('T')[0];
+            }
+        }
+        
         html=`
         <div class="form-group"><label>Computer</label>
         <select name="computer_id" required>
             <option value="">Select computer</option>${options}
         </select></div>
-        <div class="form-group"><label>Date</label><input type="date" name="date" value="${item.date||""}" required></div>
+        <div class="form-group"><label>Date</label><input type="date" name="date" value="${dateValue}" required></div>
         <div class="form-group"><label>Type</label><input name="type" value="${item.type||""}" required></div>
         <div class="form-group"><label>Description</label><textarea name="description" required>${item.description||""}</textarea></div>
         <div class="form-group"><label>Technician</label><input name="technician" value="${item.technician||""}" required></div>
