@@ -442,20 +442,20 @@ function renderTable(data){
                     <button class="btn btn-danger" onclick="deleteItem(${item.id})">Delete</button>
                 </td>`;
         }
-        if(currentTab==="maintenance"){
-            tr.innerHTML=`
-                <td><input type="checkbox" ${isSelected?'checked':''} onchange="toggleSelect(${item.id})"></td>
-                <td>${item.computer_hostname||'N/A'}</td>
-                <td>${item.date}</td>
-                <td>${item.type}</td>
-                <td>${item.description}</td>
-                <td>${item.technician}</td>
-                <td><span class="status-badge status-${item.status.toLowerCase()}">${item.status}</span></td>
-                <td>
-                    <button class="btn btn-warning" onclick="editItem(${item.id})">Edit</button>
-                    <button class="btn btn-danger" onclick="deleteItem(${item.id})">Delete</button>
-                </td>`;
-        }
+        if (currentTab === "maintenance") {
+    tr.innerHTML = `
+        <td><input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelect(${item.id})"></td>
+        <td>${item.computer_hostname || 'N/A'}</td>
+        <td>${formatDate(item.date)}</td>
+        <td>${item.type}</td>
+        <td>${item.description}</td>
+        <td>${item.technician}</td>
+        <td><span class="status-badge status-${item.status.toLowerCase()}">${item.status}</span></td>
+        <td>
+            <button class="btn btn-warning" onclick="editItem(${item.id})">Edit</button>
+            <button class="btn btn-danger" onclick="deleteItem(${item.id})">Delete</button>
+        </td>`;
+}
         body.appendChild(tr);
     });
 }
